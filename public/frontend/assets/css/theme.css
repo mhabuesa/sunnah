@@ -3306,13 +3306,13 @@ fieldset:disabled a.btn {
 }
 
 .btn-primary {
-    color: #1e2022;
+    color: #ffffff;
     background-color: #0d3123;
     border-color: #0d3123;
 }
 
 .btn-primary:hover {
-    color: #1e2022;
+    color: #000000;
     background-color: #d8b700;
     border-color: #cbac00;
 }
@@ -3324,7 +3324,7 @@ fieldset:disabled a.btn {
 
 .btn-primary.disabled,
 .btn-primary:disabled {
-    color: #1e2022;
+    color: #ffffff;
     background-color: #0d3123;
     border-color: #0d3123;
 }
