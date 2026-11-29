@@ -3285,7 +3285,7 @@ textarea.form-control.is-invalid {
 }
 
 .btn:hover {
-    color: #333e48;
+    color: #ffffff;
     text-decoration: none;
 }
 
@@ -4451,7 +4451,7 @@ fieldset:disabled a.btn {
 }
 
 .btn-outline-primary:hover {
-    color: #1e2022;
+    color: #ffffff;
     background-color: #0d3123;
     border-color: #0d3123;
 }
