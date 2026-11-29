@@ -57,7 +57,7 @@
                             href="https://codehntr.com" target="_blank">{{ setting()->powered }}</a>
                     </div>
                     <div class="col-sm-6 order-sm-1 py-1 text-center text-sm-start">
-                        <a class="fw-semibold" href="{{ route('admin.dashboard') }}"
+                        <a class="fw-semibold" href="{{ route('admin.home') }}"
                             target="_blank">{{ setting()->name }}</a>
                         &copy; <span data-toggle="year-copy"></span>
                     </div>

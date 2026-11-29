@@ -37,16 +37,19 @@ class OrderController extends Controller
             'address' => 'required',
         ]);
 
-        // Get existing customer or create new customer by phone
-        $customer = Customer::where('phone', $request->phone)->first();
+        $customer = $request->user('customer');
 
         if (!$customer) {
-            $customer = Customer::create([
-                'name' => $request->name,
-                'email' => $request->email,
-                'address' => $request->address,
-                'phone' => $request->phone,
-            ]);
+            $customer = Customer::where('phone', $request->phone)->first();
+
+            if (!$customer) {
+                $customer = Customer::create([
+                    'name' => $request->name,
+                    'email' => $request->email,
+                    'address' => $request->address,
+                    'phone' => $request->phone,
+                ]);
+            }
         }
 
         $invoiceNumber = Order::generateInvoiceNumber();

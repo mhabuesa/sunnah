@@ -1,495 +1,590 @@
 @extends('backend.layouts.app')
-@section('content')
 
-<div class="content">
-    <div class="d-flex flex-column flex-md-row justify-content-md-between align-items-md-center py-2 text-center text-md-start">
-      <div class="flex-grow-1 mb-1 mb-md-0">
-        <h1 class="h3 fw-bold mb-2">
-          Dashboard
-        </h1>
-        <h2 class="h6 fw-medium fw-medium text-muted mb-0">
-          Welcome <a class="fw-semibold" href="be_pages_generic_profile.html">John</a>, everything looks great.
-        </h2>
-      </div>
-      <div class="mt-3 mt-md-0 ms-md-3 space-x-1">
-        <a class="btn btn-sm btn-alt-secondary space-x-1" href="be_pages_generic_profile_edit.html">
-          <i class="fa fa-cogs opacity-50"></i>
-          <span>Settings</span>
-        </a>
-        <div class="dropdown d-inline-block">
-          <button type="button" class="btn btn-sm btn-alt-secondary space-x-1" id="dropdown-analytics-overview" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-            <i class="fa fa-fw fa-calendar-alt opacity-50"></i>
-            <span>All time</span>
-            <i class="fa fa-fw fa-angle-down"></i>
-          </button>
-          <div class="dropdown-menu dropdown-menu-end fs-sm" aria-labelledby="dropdown-analytics-overview">
-            <a class="dropdown-item fw-medium" href="javascript:void(0)">Last 30 days</a>
-            <a class="dropdown-item fw-medium" href="javascript:void(0)">Last month</a>
-            <a class="dropdown-item fw-medium" href="javascript:void(0)">Last 3 months</a>
-            <div class="dropdown-divider"></div>
-            <a class="dropdown-item fw-medium" href="javascript:void(0)">This year</a>
-            <a class="dropdown-item fw-medium" href="javascript:void(0)">Last Year</a>
-            <div class="dropdown-divider"></div>
-            <a class="dropdown-item fw-medium d-flex align-items-center justify-content-between" href="javascript:void(0)">
-              <span>All time</span>
-              <i class="fa fa-check"></i>
-            </a>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-  <div class="content">
-    <div class="row items-push">
-      <div class="col-sm-6 col-xxl-3">
-        <div class="block block-rounded d-flex flex-column h-100 mb-0">
-          <div class="block-content block-content-full flex-grow-1 d-flex justify-content-between align-items-center">
-            <dl class="mb-0">
-              <dt class="fs-3 fw-bold">32</dt>
-              <dd class="fs-sm fw-medium fs-sm fw-medium text-muted mb-0">Pending Orders</dd>
-            </dl>
-            <div class="item item-rounded-lg bg-body-light">
-              <i class="far fa-gem fs-3 text-primary"></i>
+@section('title', 'Dashboard')
+
+@section('content')
+    @php
+        $stats = $summary['stats'];
+        $statusClasses = [
+            'pending' => 'warning',
+            'on_review' => 'info',
+            'confirmed' => 'primary',
+            'out_for_delivery' => 'primary',
+            'delivered' => 'success',
+            'failed' => 'danger',
+            'canceled' => 'danger',
+            'returned' => 'danger',
+            'schedule' => 'info',
+        ];
+    @endphp
+
+    <div class="content">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 py-3">
+            <div>
+                <h1 class="h3 fw-bold mb-1">Business overview</h1>
+                <p class="text-muted mb-0">
+                    Welcome back, {{ $adminName }}. Here is your store's performance at a glance.
+                </p>
             </div>
-          </div>
-          <div class="bg-body-light rounded-bottom">
-            <a class="block-content block-content-full block-content-sm fs-sm fw-medium d-flex align-items-center justify-content-between" href="javascript:void(0)">
-              <span>View all orders</span>
-              <i class="fa fa-arrow-alt-circle-right ms-1 opacity-25 fs-base"></i>
-            </a>
-          </div>
-        </div>
-      </div>
-      <div class="col-sm-6 col-xxl-3">
-        <div class="block block-rounded d-flex flex-column h-100 mb-0">
-          <div class="block-content block-content-full flex-grow-1 d-flex justify-content-between align-items-center">
-            <dl class="mb-0">
-              <dt class="fs-3 fw-bold">124</dt>
-              <dd class="fs-sm fw-medium fs-sm fw-medium text-muted mb-0">New Customers</dd>
-            </dl>
-            <div class="item item-rounded-lg bg-body-light">
-              <i class="far fa-user-circle fs-3 text-primary"></i>
+            <div class="d-flex flex-wrap gap-2">
+                @can('orders.view')
+                <a class="btn btn-alt-secondary" href="{{ route('admin.orders.list', 'all') }}">
+                    <i class="fa fa-cart-shopping me-1"></i> Orders
+                </a>
+                @endcan
+                @can('pos.access')
+                <a class="btn btn-primary" href="{{ route('admin.pos.index') }}">
+                    <i class="fa fa-plus me-1"></i> Create order
+                </a>
+                @endcan
+                @can('products.create')
+                <a class="btn btn-alt-primary" href="{{ route('admin.product.create') }}">
+                    <i class="fa fa-box me-1"></i> Add product
+                </a>
+                @endcan
+                @can('dashboard.export-sales')
+                <a class="btn btn-alt-secondary" href="{{ route('admin.dashboard.export-daily-sales') }}">
+                    <i class="fa fa-download me-1"></i> Export today's delivered orders
+                </a>
+                @endcan
             </div>
-          </div>
-          <div class="bg-body-light rounded-bottom">
-            <a class="block-content block-content-full block-content-sm fs-sm fw-medium d-flex align-items-center justify-content-between" href="javascript:void(0)">
-              <span>View all customers</span>
-              <i class="fa fa-arrow-alt-circle-right ms-1 opacity-25 fs-base"></i>
-            </a>
-          </div>
         </div>
-      </div>
-      <div class="col-sm-6 col-xxl-3">
-        <div class="block block-rounded d-flex flex-column h-100 mb-0">
-          <div class="block-content block-content-full flex-grow-1 d-flex justify-content-between align-items-center">
-            <dl class="mb-0">
-              <dt class="fs-3 fw-bold">45</dt>
-              <dd class="fs-sm fw-medium fs-sm fw-medium text-muted mb-0">Messages</dd>
-            </dl>
-            <div class="item item-rounded-lg bg-body-light">
-              <i class="far fa-paper-plane fs-3 text-primary"></i>
-            </div>
-          </div>
-          <div class="bg-body-light rounded-bottom">
-            <a class="block-content block-content-full block-content-sm fs-sm fw-medium d-flex align-items-center justify-content-between" href="javascript:void(0)">
-              <span>View all messages</span>
-              <i class="fa fa-arrow-alt-circle-right ms-1 opacity-25 fs-base"></i>
-            </a>
-          </div>
-        </div>
-      </div>
-      <div class="col-sm-6 col-xxl-3">
-        <div class="block block-rounded d-flex flex-column h-100 mb-0">
-          <div class="block-content block-content-full flex-grow-1 d-flex justify-content-between align-items-center">
-            <dl class="mb-0">
-              <dt class="fs-3 fw-bold">4.5%</dt>
-              <dd class="fs-sm fw-medium fs-sm fw-medium text-muted mb-0">Conversion Rate</dd>
-            </dl>
-            <div class="item item-rounded-lg bg-body-light">
-              <i class="fa fa-chart-bar fs-3 text-primary"></i>
-            </div>
-          </div>
-          <div class="bg-body-light rounded-bottom">
-            <a class="block-content block-content-full block-content-sm fs-sm fw-medium d-flex align-items-center justify-content-between" href="javascript:void(0)">
-              <span>View statistics</span>
-              <i class="fa fa-arrow-alt-circle-right ms-1 opacity-25 fs-base"></i>
-            </a>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="row">
-      <div class="col-xl-8 col-xxl-9 d-flex flex-column">
-        <div class="block block-rounded flex-grow-1 d-flex flex-column">
-          <div class="block-header block-header-default">
-            <h3 class="block-title">Earnings Summary</h3>
-            <div class="block-options">
-              <button type="button" class="btn-block-option" data-toggle="block-option" data-action="state_toggle" data-action-mode="demo">
-                <i class="si si-refresh"></i>
-              </button>
-              <button type="button" class="btn-block-option">
-                <i class="si si-settings"></i>
-              </button>
-            </div>
-          </div>
-          <div class="block-content block-content-full flex-grow-1 d-flex align-items-center">
-            <canvas id="js-chartjs-earnings"></canvas>
-          </div>
-          <div class="block-content bg-body-light">
-            <div class="row items-push text-center w-100">
-              <div class="col-sm-4">
-                <dl class="mb-0">
-                  <dt class="fs-3 fw-bold d-inline-flex align-items-center space-x-2">
-                    <i class="fa fa-caret-up fs-base text-success"></i>
-                    <span>2.5%</span>
-                  </dt>
-                  <dd class="fs-sm fw-medium text-muted mb-0">Customer Growth</dd>
-                </dl>
-              </div>
-              <div class="col-sm-4">
-                <dl class="mb-0">
-                  <dt class="fs-3 fw-bold d-inline-flex align-items-center space-x-2">
-                    <i class="fa fa-caret-up fs-base text-success"></i>
-                    <span>3.8%</span>
-                  </dt>
-                  <dd class="fs-sm fw-medium text-muted mb-0">Page Views</dd>
-                </dl>
-              </div>
-              <div class="col-sm-4">
-                <dl class="mb-0">
-                  <dt class="fs-3 fw-bold d-inline-flex align-items-center space-x-2">
-                    <i class="fa fa-caret-down fs-base text-danger"></i>
-                    <span>1.7%</span>
-                  </dt>
-                  <dd class="fs-sm fw-medium text-muted mb-0">New Products</dd>
-                </dl>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="col-xl-4 col-xxl-3 d-flex flex-column">
-        <div class="row items-push flex-grow-1">
-          <div class="col-md-6 col-xl-12">
-            <div class="block block-rounded d-flex flex-column h-100 mb-0">
-              <div class="block-content flex-grow-1 d-flex justify-content-between">
-                <dl class="mb-0">
-                  <dt class="fs-3 fw-bold">570</dt>
-                  <dd class="fs-sm fw-medium text-muted mb-0">Total Orders</dd>
-                </dl>
-                <div>
-                  <div class="d-inline-block px-2 py-1 rounded-3 fs-xs fw-semibold text-danger bg-danger-light">
-                    <i class="fa fa-caret-down me-1"></i>
-                    2.2%
-                  </div>
+
+        <div class="row items-push">
+            <div class="col-sm-6 col-xxl-3">
+                <div class="block block-rounded h-100 mb-0">
+                    <div class="block-content block-content-full">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="fs-sm fw-semibold text-muted text-uppercase">Delivered revenue this month</div>
+                                <div class="fs-2 fw-bold mt-2">৳{{ number_format($stats['revenue_this_month']) }}</div>
+                            </div>
+                            <span class="item item-rounded-lg bg-primary-lighter">
+                                <i class="fa fa-chart-line fs-4 text-primary"></i>
+                            </span>
+                        </div>
+                        <div class="fs-sm text-muted mt-3">
+                            @if ($stats['revenue_change'] === null)
+                                No previous-month baseline
+                            @else
+                                <span class="{{ $stats['revenue_change'] >= 0 ? 'text-success' : 'text-danger' }}">
+                                    <i class="fa fa-caret-{{ $stats['revenue_change'] >= 0 ? 'up' : 'down' }} me-1"></i>
+                                    {{ abs($stats['revenue_change']) }}%
+                                </span>
+                                vs. previous month
+                            @endif
+                        </div>
+                        <div class="fs-sm text-muted mt-1">Today: ৳{{ number_format($stats['revenue_today']) }}</div>
+                    </div>
                 </div>
-              </div>
-              <div class="block-content p-1 text-center overflow-hidden">
-                <canvas id="js-chartjs-total-orders" style="height: 90px;"></canvas>
-              </div>
             </div>
-          </div>
-          <div class="col-md-6 col-xl-12">
-            <div class="block block-rounded d-flex flex-column h-100 mb-0">
-              <div class="block-content flex-grow-1 d-flex justify-content-between">
-                <dl class="mb-0">
-                  <dt class="fs-3 fw-bold">$5,234.21</dt>
-                  <dd class="fs-sm fw-medium text-muted mb-0">Total Earnings</dd>
-                </dl>
-                <div>
-                  <div class="d-inline-block px-2 py-1 rounded-3 fs-xs fw-semibold text-success bg-success-light">
-                    <i class="fa fa-caret-up me-1"></i>
-                    4.2%
-                  </div>
+            <div class="col-sm-6 col-xxl-3">
+                <div class="block block-rounded h-100 mb-0">
+                    <div class="block-content block-content-full">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="fs-sm fw-semibold text-muted text-uppercase">Orders today</div>
+                                <div class="fs-2 fw-bold mt-2">{{ number_format($stats['orders_today']) }}</div>
+                            </div>
+                            <span class="item item-rounded-lg bg-info-lighter">
+                                <i class="fa fa-bag-shopping fs-4 text-info"></i>
+                            </span>
+                        </div>
+                        <div class="fs-sm text-muted mt-3">
+                            @if ($stats['orders_change'] === null)
+                                No previous-day baseline
+                            @else
+                                <span class="{{ $stats['orders_change'] >= 0 ? 'text-success' : 'text-danger' }}">
+                                    <i class="fa fa-caret-{{ $stats['orders_change'] >= 0 ? 'up' : 'down' }} me-1"></i>
+                                    {{ abs($stats['orders_change']) }}%
+                                </span>
+                                vs. yesterday
+                            @endif
+                        </div>
+                    </div>
                 </div>
-              </div>
-              <div class="block-content p-1 text-center overflow-hidden">
-                <canvas id="js-chartjs-total-earnings" style="height: 90px;"></canvas>
-              </div>
             </div>
-          </div>
-          <div class="col-xl-12">
-            <div class="block block-rounded d-flex flex-column h-100 mb-0">
-              <div class="block-content flex-grow-1 d-flex justify-content-between">
-                <dl class="mb-0">
-                  <dt class="fs-3 fw-bold">264</dt>
-                  <dd class="fs-sm fw-medium text-muted mb-0">New Customers</dd>
-                </dl>
-                <div>
-                  <div class="d-inline-block px-2 py-1 rounded-3 fs-xs fw-semibold text-success bg-success-light">
-                    <i class="fa fa-caret-up me-1"></i>
-                    9.3%
-                  </div>
+            <div class="col-sm-6 col-xxl-3">
+                <div class="block block-rounded h-100 mb-0">
+                    <div class="block-content block-content-full">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="fs-sm fw-semibold text-muted text-uppercase">Low-stock items</div>
+                                <div class="fs-2 fw-bold mt-2">{{ number_format($stats['low_stock_count']) }}</div>
+                            </div>
+                            <span class="item item-rounded-lg bg-warning-lighter">
+                                <i class="fa fa-triangle-exclamation fs-4 text-warning"></i>
+                            </span>
+                        </div>
+                        <div class="fs-sm text-muted mt-3">
+                            {{ number_format($stats['out_of_stock_count']) }} out of stock · at or below {{ $lowStockThreshold }} units
+                            <a class="ms-1" href="{{ route('admin.product.index') }}">Manage stock</a>
+                        </div>
+                    </div>
                 </div>
-              </div>
-              <div class="block-content p-1 text-center overflow-hidden">
-                <canvas id="js-chartjs-new-customers" style="height: 90px;"></canvas>
-              </div>
             </div>
-          </div>
+            <div class="col-sm-6 col-xxl-3">
+                <div class="block block-rounded h-100 mb-0">
+                    <div class="block-content block-content-full">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="fs-sm fw-semibold text-muted text-uppercase">Pending deliveries</div>
+                                <div class="fs-2 fw-bold mt-2">{{ number_format($stats['pending_deliveries']) }}</div>
+                            </div>
+                            <span class="item item-rounded-lg bg-success-lighter">
+                                <i class="fa fa-truck-fast fs-4 text-success"></i>
+                            </span>
+                        </div>
+                        <div class="fs-sm text-muted mt-3">
+                            {{ number_format($stats['pending_orders']) }} orders still pending confirmation
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
-      </div>
-    </div>
-    <div class="block block-rounded">
-      <div class="block-header block-header-default">
-        <h3 class="block-title">Recent Orders</h3>
-        <div class="block-options space-x-1">
-          <button type="button" class="btn btn-sm btn-alt-secondary" data-toggle="class-toggle" data-target="#one-dashboard-search-orders" data-class="d-none">
-            <i class="fa fa-search"></i>
-          </button>
-          <div class="dropdown d-inline-block">
-            <button type="button" class="btn btn-sm btn-alt-secondary" id="dropdown-recent-orders-filters" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-              <i class="fa fa-fw fa-flask"></i>
-              Filters
-              <i class="fa fa-angle-down ms-1"></i>
-            </button>
-            <div class="dropdown-menu dropdown-menu-md dropdown-menu-end fs-sm" aria-labelledby="dropdown-recent-orders-filters">
-              <a class="dropdown-item fw-medium d-flex align-items-center justify-content-between" href="javascript:void(0)">
-                Pending
-                <span class="badge bg-primary rounded-pill">20</span>
-              </a>
-              <a class="dropdown-item fw-medium d-flex align-items-center justify-content-between" href="javascript:void(0)">
-                Active
-                <span class="badge bg-primary rounded-pill">72</span>
-              </a>
-              <a class="dropdown-item fw-medium d-flex align-items-center justify-content-between" href="javascript:void(0)">
-                Completed
-                <span class="badge bg-primary rounded-pill">890</span>
-              </a>
-              <a class="dropdown-item fw-medium d-flex align-items-center justify-content-between" href="javascript:void(0)">
-                All
-                <span class="badge bg-primary rounded-pill">997</span>
-              </a>
+
+        <div class="row items-push">
+            <div class="col-6 col-xl-2">
+                <div class="block block-rounded mb-0">
+                    <div class="block-content block-content-full">
+                        <div class="fs-sm text-muted">Lifetime delivered revenue</div>
+                        <div class="fs-4 fw-bold mt-1">৳{{ number_format($stats['lifetime_revenue']) }}</div>
+                    </div>
+                </div>
             </div>
-          </div>
+            <div class="col-6 col-xl-2">
+                <div class="block block-rounded mb-0">
+                    <div class="block-content block-content-full">
+                        <div class="fs-sm text-muted">Delivered revenue this week</div>
+                        <div class="fs-4 fw-bold mt-1">৳{{ number_format($stats['revenue_this_week']) }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-xl-2">
+                <div class="block block-rounded mb-0">
+                    <div class="block-content block-content-full">
+                        <div class="fs-sm text-muted">Average delivered order</div>
+                        <div class="fs-4 fw-bold mt-1">৳{{ number_format($stats['average_order_value']) }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-xl-2">
+                <div class="block block-rounded mb-0">
+                    <div class="block-content block-content-full">
+                        <div class="fs-sm text-muted">Active products</div>
+                        <div class="fs-4 fw-bold mt-1">{{ number_format($stats['active_products']) }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-xl-2">
+                <div class="block block-rounded mb-0">
+                    <div class="block-content block-content-full">
+                        <div class="fs-sm text-muted">Active categories</div>
+                        <div class="fs-4 fw-bold mt-1">{{ number_format($stats['active_categories']) }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-xl-2">
+                <div class="block block-rounded mb-0">
+                    <div class="block-content block-content-full">
+                        <div class="fs-sm text-muted">Total orders</div>
+                        <div class="fs-4 fw-bold mt-1">{{ number_format($stats['lifetime_orders']) }}</div>
+                    </div>
+                </div>
+            </div>
         </div>
-      </div>
-      <div id="one-dashboard-search-orders" class="block-content border-bottom d-none">
-        <form action="be_pages_dashboard.html" method="POST" onsubmit="return false;">
-          <div class="push">
-            <div class="input-group">
-              <input type="text" class="form-control form-control-alt" id="one-ecom-orders-search" name="one-ecom-orders-search" placeholder="Search all orders..">
-              <span class="input-group-text bg-body border-0">
-                <i class="fa fa-search"></i>
-              </span>
+
+        <div class="row items-push">
+            <div class="col-xl-8">
+                <div class="block block-rounded h-100 mb-0">
+                    <div class="block-header block-header-default">
+                        <div>
+                            <h3 class="block-title">Sales and order trend</h3>
+                            <div class="fs-sm text-muted">Last 14 days · revenue from delivered orders placed in each period</div>
+                        </div>
+                    </div>
+                    <div class="block-content block-content-full">
+                        @if ($stats['lifetime_orders'] > 0)
+                            <div style="height: 320px"><canvas id="sales-trend-chart" aria-label="Daily revenue and order trend"></canvas></div>
+                        @else
+                            <div class="text-center text-muted py-5">
+                                <i class="fa fa-chart-line fs-2 d-block mb-2"></i>
+                                Sales trends will appear once your store has orders.
+                            </div>
+                        @endif
+                    </div>
+                </div>
             </div>
-          </div>
-        </form>
-      </div>
-      <div class="block-content block-content-full">
-        <div class="table-responsive">
-          <table class="table table-hover table-vcenter">
-            <thead>
-              <tr>
-                <th>Order ID</th>
-                <th class="d-none d-xl-table-cell">Customer</th>
-                <th>Status</th>
-                <th class="d-none d-sm-table-cell text-center">Profit</th>
-                <th class="d-none d-sm-table-cell text-end">Created</th>
-                <th class="d-none d-sm-table-cell text-end">Value</th>
-              </tr>
-            </thead>
-            <tbody class="fs-sm">
+            <div class="col-xl-4">
+                <div class="block block-rounded h-100 mb-0">
+                    <div class="block-header block-header-default">
+                        <div>
+                            <h3 class="block-title">Sales by category</h3>
+                            <div class="fs-sm text-muted">Delivered product revenue</div>
+                        </div>
+                    </div>
+                    <div class="block-content block-content-full">
+                        @if ($summary['category_sales']->isNotEmpty())
+                            <div style="height: 280px"><canvas id="category-sales-chart" aria-label="Sales by category"></canvas></div>
+                        @else
+                            <div class="text-center text-muted py-5">Category sales will appear after the first delivered order.</div>
+                        @endif
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row items-push">
+            <div class="col-xl-5">
+                <div class="block block-rounded h-100 mb-0">
+                    <div class="block-header block-header-default">
+                        <h3 class="block-title">Payment methods</h3>
+                    </div>
+                    <div class="block-content block-content-full">
+                        @if ($summary['payment_methods']->isNotEmpty())
+                            <div style="height: 260px"><canvas id="payment-method-chart" aria-label="Delivered orders by payment method"></canvas></div>
+                        @else
+                            <div class="text-center text-muted py-5">Payment mix will appear after the first delivered order.</div>
+                        @endif
+                        @if ($summary['payment_statuses']->isNotEmpty())
+                            <div class="table-responsive mt-3">
+                                <table class="table table-sm table-vcenter">
+                                    <thead>
                                         <tr>
-                  <td>
-                    <a class="fw-semibold" href="javascript:void(0)">
-                      ORD.00925                  </a>
-                    <p class="fs-sm fw-medium text-muted mb-0">Premium</p>
-                  </td>
-                  <td class="d-none d-xl-table-cell">
-                    <a class="fw-semibold" href="javascript:void(0)">Adam McCoy</a>
-                    <p class="fs-sm fw-medium text-muted mb-0">Digital Nomad</p>
-                  </td>
-                  <td>
-                    <span class="fs-xs fw-semibold d-inline-block py-1 px-3 rounded-pill bg-success-light text-success">Completed</span>
-                  </td>
-                  <td class="d-none d-sm-table-cell">
-                                      <div class="progress mb-1" style="height: 5px;" role="progressbar" aria-valuenow="4" aria-valuemin="0" aria-valuemax="100">
-                      <div class="progress-bar bg-success" style="width: 4%;"></div>
+                                            <th>Gateway</th>
+                                            <th>Status</th>
+                                            <th class="text-end">Orders</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach ($summary['payment_statuses'] as $payment)
+                                            @php
+                                                $paymentStatusClass = match ($payment->status) {
+                                                    'paid' => 'success',
+                                                    'failed', 'cancelled' => 'danger',
+                                                    'pending', 'unpaid' => 'warning',
+                                                    default => 'secondary',
+                                                };
+                                            @endphp
+                                            <tr>
+                                                <td>{{ \Illuminate\Support\Str::headline($payment->method) }}</td>
+                                                <td><span class="badge bg-{{ $paymentStatusClass }}">{{ \Illuminate\Support\Str::headline($payment->status) }}</span></td>
+                                                <td class="text-end">{{ number_format($payment->order_count) }}</td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                        @endif
                     </div>
-                    <p class="fs-xs fw-semibold mb-0">4%</p>
-                  </td>
-                  <td class="d-none d-sm-table-cell fw-semibold text-muted text-end">17 min ago</td>
-                  <td class="d-none d-sm-table-cell text-end">
-                    <strong>$1884,86</strong>
-                  </td>
-                </tr>
-                            <tr>
-                  <td>
-                    <a class="fw-semibold" href="javascript:void(0)">
-                      ORD.00924                  </a>
-                    <p class="fs-sm fw-medium text-muted mb-0">Premium</p>
-                  </td>
-                  <td class="d-none d-xl-table-cell">
-                    <a class="fw-semibold" href="javascript:void(0)">Carol Ray</a>
-                    <p class="fs-sm fw-medium text-muted mb-0">Digital Nomad</p>
-                  </td>
-                  <td>
-                    <span class="fs-xs fw-semibold d-inline-block py-1 px-3 rounded-pill bg-warning-light text-warning">Pending</span>
-                  </td>
-                  <td class="d-none d-sm-table-cell">
-                                      <div class="progress mb-1" style="height: 5px;" role="progressbar" aria-valuenow="22" aria-valuemin="0" aria-valuemax="100">
-                      <div class="progress-bar bg-success" style="width: 22%;"></div>
+                </div>
+            </div>
+            <div class="col-xl-7">
+                <div class="block block-rounded h-100 mb-0">
+                    <div class="block-header block-header-default">
+                        <div>
+                            <h3 class="block-title">Delivery pipeline</h3>
+                            <div class="fs-sm text-muted">Confirmed, scheduled, or out for delivery</div>
+                        </div>
+                        @can('orders.view')
+                            <a class="btn btn-sm btn-alt-secondary" href="{{ route('admin.orders.list', 'out_for_delivery') }}">View orders</a>
+                        @endcan
                     </div>
-                    <p class="fs-xs fw-semibold mb-0">22%</p>
-                  </td>
-                  <td class="d-none d-sm-table-cell fw-semibold text-muted text-end">24 min ago</td>
-                  <td class="d-none d-sm-table-cell text-end">
-                    <strong>$1184,65</strong>
-                  </td>
-                </tr>
-                            <tr>
-                  <td>
-                    <a class="fw-semibold" href="javascript:void(0)">
-                      ORD.00923                  </a>
-                    <p class="fs-sm fw-medium text-muted mb-0">Premium</p>
-                  </td>
-                  <td class="d-none d-xl-table-cell">
-                    <a class="fw-semibold" href="javascript:void(0)">Lori Moore</a>
-                    <p class="fs-sm fw-medium text-muted mb-0">Photographer</p>
-                  </td>
-                  <td>
-                    <span class="fs-xs fw-semibold d-inline-block py-1 px-3 rounded-pill bg-success-light text-success">Completed</span>
-                  </td>
-                  <td class="d-none d-sm-table-cell">
-                                      <div class="progress mb-1" style="height: 5px;" role="progressbar" aria-valuenow="16" aria-valuemin="0" aria-valuemax="100">
-                      <div class="progress-bar bg-success" style="width: 16%;"></div>
+                    <div class="block-content">
+                        @if ($summary['delivery_breakdown']->isNotEmpty())
+                            <div class="table-responsive">
+                                <table class="table table-vcenter">
+                                    <thead>
+                                        <tr>
+                                            <th>Courier</th>
+                                            <th class="text-end">Open shipments</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach ($summary['delivery_breakdown'] as $delivery)
+                                            <tr>
+                                                <td class="fw-semibold">{{ \Illuminate\Support\Str::headline($delivery->method) }}</td>
+                                                <td class="text-end">{{ number_format($delivery->shipment_count) }}</td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                        @else
+                            <div class="text-center text-muted py-5">No open shipments have a courier assigned yet.</div>
+                        @endif
                     </div>
-                    <p class="fs-xs fw-semibold mb-0">16%</p>
-                  </td>
-                  <td class="d-none d-sm-table-cell fw-semibold text-muted text-end">16 min ago</td>
-                  <td class="d-none d-sm-table-cell text-end">
-                    <strong>$769,49</strong>
-                  </td>
-                </tr>
-                            <tr>
-                  <td>
-                    <a class="fw-semibold" href="javascript:void(0)">
-                      ORD.00922                  </a>
-                    <p class="fs-sm fw-medium text-muted mb-0">Premium</p>
-                  </td>
-                  <td class="d-none d-xl-table-cell">
-                    <a class="fw-semibold" href="javascript:void(0)">Judy Ford</a>
-                    <p class="fs-sm fw-medium text-muted mb-0">Photographer</p>
-                  </td>
-                  <td>
-                    <span class="fs-xs fw-semibold d-inline-block py-1 px-3 rounded-pill bg-info-light text-info">Active</span>
-                  </td>
-                  <td class="d-none d-sm-table-cell">
-                                      <div class="progress mb-1" style="height: 5px;" role="progressbar" aria-valuenow="3" aria-valuemin="0" aria-valuemax="100">
-                      <div class="progress-bar bg-success" style="width: 3%;"></div>
-                    </div>
-                    <p class="fs-xs fw-semibold mb-0">3%</p>
-                  </td>
-                  <td class="d-none d-sm-table-cell fw-semibold text-muted text-end">23 min ago</td>
-                  <td class="d-none d-sm-table-cell text-end">
-                    <strong>$73,68</strong>
-                  </td>
-                </tr>
-                            <tr>
-                  <td>
-                    <a class="fw-semibold" href="javascript:void(0)">
-                      ORD.00921                  </a>
-                    <p class="fs-sm fw-medium text-muted mb-0">Premium</p>
-                  </td>
-                  <td class="d-none d-xl-table-cell">
-                    <a class="fw-semibold" href="javascript:void(0)">Brian Stevens</a>
-                    <p class="fs-sm fw-medium text-muted mb-0">Digital Nomad</p>
-                  </td>
-                  <td>
-                    <span class="fs-xs fw-semibold d-inline-block py-1 px-3 rounded-pill bg-info-light text-info">Active</span>
-                  </td>
-                  <td class="d-none d-sm-table-cell">
-                                      <div class="progress mb-1" style="height: 5px;" role="progressbar" aria-valuenow="8" aria-valuemin="0" aria-valuemax="100">
-                      <div class="progress-bar bg-success" style="width: 8%;"></div>
-                    </div>
-                    <p class="fs-xs fw-semibold mb-0">8%</p>
-                  </td>
-                  <td class="d-none d-sm-table-cell fw-semibold text-muted text-end">16 min ago</td>
-                  <td class="d-none d-sm-table-cell text-end">
-                    <strong>$1485,87</strong>
-                  </td>
-                </tr>
-                            <tr>
-                  <td>
-                    <a class="fw-semibold" href="javascript:void(0)">
-                      ORD.00920                  </a>
-                    <p class="fs-sm fw-medium text-muted mb-0">Premium</p>
-                  </td>
-                  <td class="d-none d-xl-table-cell">
-                    <a class="fw-semibold" href="javascript:void(0)">Jeffrey Shaw</a>
-                    <p class="fs-sm fw-medium text-muted mb-0">Photographer</p>
-                  </td>
-                  <td>
-                    <span class="fs-xs fw-semibold d-inline-block py-1 px-3 rounded-pill bg-warning-light text-warning">Pending</span>
-                  </td>
-                  <td class="d-none d-sm-table-cell">
-                                      <div class="progress mb-1" style="height: 5px;" role="progressbar" aria-valuenow="4" aria-valuemin="0" aria-valuemax="100">
-                      <div class="progress-bar bg-success" style="width: 4%;"></div>
-                    </div>
-                    <p class="fs-xs fw-semibold mb-0">4%</p>
-                  </td>
-                  <td class="d-none d-sm-table-cell fw-semibold text-muted text-end">9 min ago</td>
-                  <td class="d-none d-sm-table-cell text-end">
-                    <strong>$1470,30</strong>
-                  </td>
-                </tr>
-                            <tr>
-                  <td>
-                    <a class="fw-semibold" href="javascript:void(0)">
-                      ORD.00919                  </a>
-                    <p class="fs-sm fw-medium text-muted mb-0">Premium</p>
-                  </td>
-                  <td class="d-none d-xl-table-cell">
-                    <a class="fw-semibold" href="javascript:void(0)">Andrea Gardner</a>
-                    <p class="fs-sm fw-medium text-muted mb-0">Application Manager</p>
-                  </td>
-                  <td>
-                    <span class="fs-xs fw-semibold d-inline-block py-1 px-3 rounded-pill bg-success-light text-success">Completed</span>
-                  </td>
-                  <td class="d-none d-sm-table-cell">
-                                      <div class="progress mb-1" style="height: 5px;" role="progressbar" aria-valuenow="20" aria-valuemin="0" aria-valuemax="100">
-                      <div class="progress-bar bg-success" style="width: 20%;"></div>
-                    </div>
-                    <p class="fs-xs fw-semibold mb-0">20%</p>
-                  </td>
-                  <td class="d-none d-sm-table-cell fw-semibold text-muted text-end">28 min ago</td>
-                  <td class="d-none d-sm-table-cell text-end">
-                    <strong>$275,91</strong>
-                  </td>
-                </tr>
-                        </tbody>
-          </table>
+                </div>
+            </div>
         </div>
-      </div>
-      <div class="block-content block-content-full bg-body-light">
-        <nav aria-label="Photos Search Navigation">
-          <ul class="pagination pagination-sm justify-content-end mb-0">
-            <li class="page-item">
-              <a class="page-link" href="javascript:void(0)" tabindex="-1" aria-label="Previous">
-                Prev
-              </a>
-            </li>
-            <li class="page-item active">
-              <a class="page-link" href="javascript:void(0)">1</a>
-            </li>
-            <li class="page-item">
-              <a class="page-link" href="javascript:void(0)">2</a>
-            </li>
-            <li class="page-item">
-              <a class="page-link" href="javascript:void(0)">3</a>
-            </li>
-            <li class="page-item">
-              <a class="page-link" href="javascript:void(0)">4</a>
-            </li>
-            <li class="page-item">
-              <a class="page-link" href="javascript:void(0)" aria-label="Next">
-                Next
-              </a>
-            </li>
-          </ul>
-        </nav>
-      </div>
+
+        <div class="row items-push">
+            <div class="col-xl-7">
+                <div class="block block-rounded h-100 mb-0">
+                    <div class="block-header block-header-default">
+                        <h3 class="block-title">Recent orders</h3>
+                        <a class="btn btn-sm btn-alt-secondary" href="{{ route('admin.orders.list', 'all') }}">All orders</a>
+                    </div>
+                    <div class="block-content block-content-full">
+                        @if ($summary['recent_orders']->isNotEmpty())
+                            <div class="table-responsive">
+                                <table class="table table-vcenter">
+                                    <thead>
+                                        <tr>
+                                            <th>Order</th>
+                                            <th>Customer</th>
+                                            <th>Status</th>
+                                            <th class="text-end">Total</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach ($summary['recent_orders'] as $order)
+                                            <tr>
+                                                <td>
+                                                    @can('orders.view')
+                                                        <a class="fw-semibold" href="{{ route('admin.orders.details', $order->id) }}">
+                                                            {{ $order->invoice_no }}
+                                                        </a>
+                                                    @else
+                                                        <span class="fw-semibold">{{ $order->invoice_no }}</span>
+                                                    @endcan
+                                                    <div class="fs-xs text-muted">{{ $order->created_at->format('M j, g:i A') }}</div>
+                                                </td>
+                                                <td>{{ $order->customer?->name ?? 'Guest' }}</td>
+                                                <td>
+                                                    <span class="badge bg-{{ $statusClasses[$order->order_status] ?? 'secondary' }}">
+                                                        {{ \Illuminate\Support\Str::headline($order->order_status) }}
+                                                    </span>
+                                                </td>
+                                                <td class="text-end fw-semibold">৳{{ number_format($order->total) }}</td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                        @else
+                            <div class="text-center text-muted py-5">No orders yet. Orders will appear here as soon as they are placed.</div>
+                        @endif
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-5">
+                <div class="block block-rounded h-100 mb-0">
+                    <div class="block-header block-header-default">
+                        <div>
+                            <h3 class="block-title">Stock alerts</h3>
+                            <div class="fs-sm text-muted">Products and variants with 5 or fewer units</div>
+                        </div>
+                        <a class="btn btn-sm btn-alt-secondary" href="{{ route('admin.product.index') }}">Inventory</a>
+                    </div>
+                    <div class="block-content">
+                        @if ($summary['stock_alerts']->isNotEmpty())
+                            <div class="table-responsive">
+                                <table class="table table-vcenter">
+                                    <thead>
+                                        <tr>
+                                            <th>Product / SKU</th>
+                                            <th class="text-end">Stock</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach ($summary['stock_alerts'] as $stock)
+                                            <tr>
+                                                <td>
+                                                    @can('products.view')
+                                                        <a class="fw-semibold" href="{{ $stock['url'] }}">{{ $stock['name'] }}</a>
+                                                    @else
+                                                        <span class="fw-semibold">{{ $stock['name'] }}</span>
+                                                    @endcan
+                                                    <div class="fs-xs text-muted">SKU {{ $stock['sku'] }}</div>
+                                                </td>
+                                                <td class="text-end">
+                                                    <span class="badge bg-{{ $stock['stock'] === 0 ? 'danger' : 'warning' }}">
+                                                        {{ $stock['stock'] }} left
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                        @else
+                            <div class="text-center text-muted py-5">
+                                <i class="fa fa-circle-check fs-2 text-success d-block mb-2"></i>
+                                No products are at or below the restock threshold.
+                            </div>
+                        @endif
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row items-push">
+            <div class="col-xl-6">
+                <div class="block block-rounded h-100 mb-0">
+                    <div class="block-header block-header-default">
+                        <h3 class="block-title">Top performing products</h3>
+                    </div>
+                    <div class="block-content">
+                        @if ($summary['top_products']->isNotEmpty())
+                            <div class="table-responsive">
+                                <table class="table table-vcenter">
+                                    <thead>
+                                        <tr>
+                                            <th>Product</th>
+                                            <th class="text-end">Units sold</th>
+                                            <th class="text-end">Revenue</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach ($summary['top_products'] as $product)
+                                            <tr>
+                                                <td>
+                                                    @if ($product->url && auth()->user()->can('products.view'))
+                                                        <a class="fw-semibold" href="{{ $product->url }}">{{ $product->name }}</a>
+                                                    @else
+                                                        <span class="fw-semibold">{{ $product->name }}</span>
+                                                    @endif
+                                                </td>
+                                                <td class="text-end">{{ number_format($product->units_sold) }}</td>
+                                                <td class="text-end fw-semibold">৳{{ number_format($product->revenue) }}</td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                        @else
+                            <div class="text-center text-muted py-5">Best sellers will appear after a delivered order.</div>
+                        @endif
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-6">
+                <div class="block block-rounded h-100 mb-0">
+                    <div class="block-header block-header-default">
+                        <h3 class="block-title">Customer health</h3>
+                        <a class="btn btn-sm btn-alt-secondary" href="{{ route('admin.customer.index') }}">Customers</a>
+                    </div>
+                    <div class="block-content">
+                        <div class="row text-center mb-3">
+                            <div class="col-4">
+                                <div class="fs-3 fw-bold">{{ number_format($stats['customers']) }}</div>
+                                <div class="fs-sm text-muted">Customers</div>
+                            </div>
+                            <div class="col-4">
+                                <div class="fs-3 fw-bold">{{ number_format($stats['new_customers_today']) }}</div>
+                                <div class="fs-sm text-muted">New today</div>
+                            </div>
+                            <div class="col-4">
+                                <div class="fs-3 fw-bold">{{ number_format($stats['new_customers_this_week']) }}</div>
+                                <div class="fs-sm text-muted">New this week</div>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-between border-top py-3">
+                            <span class="text-muted">Repeat buyers</span>
+                            <strong>{{ number_format($stats['repeat_buyers']) }} ({{ $stats['repeat_buyer_rate'] }}%)</strong>
+                        </div>
+                        <div class="d-flex justify-content-between border-top py-3">
+                            <span class="text-muted">Failed / returned order rate</span>
+                            <strong>{{ $stats['failed_order_rate'] }}%</strong>
+                        </div>
+                        @if ($summary['top_buyers']->isNotEmpty())
+                            <h4 class="fs-sm fw-semibold text-uppercase text-muted mt-3">Top buyers by delivered spend</h4>
+                            @foreach ($summary['top_buyers'] as $buyer)
+                                <div class="d-flex justify-content-between align-items-center border-top py-2">
+                                    <div>
+                                        <div class="fw-semibold">{{ $buyer->name ?: 'Customer' }}</div>
+                                        <div class="fs-xs text-muted">{{ $buyer->phone }}</div>
+                                    </div>
+                                    <div class="text-end">
+                                        <div class="fw-semibold">৳{{ number_format($buyer->lifetime_spend) }}</div>
+                                        <div class="fs-xs text-muted">{{ $buyer->delivered_orders }} delivered</div>
+                                    </div>
+                                </div>
+                            @endforeach
+                        @else
+                            <div class="text-center text-muted py-4">Buyer insights will appear after delivered orders.</div>
+                        @endif
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
-  </div>
 @endsection
+
+@push('footer_scripts')
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const chartColors = ['#0665d0', '#e04f1a', '#82b54b', '#f3b760', '#a16eff', '#5c80d1'];
+            const chartData = @json($summary['chart']);
+            const categoryData = @json($summary['category_chart']);
+            const paymentData = @json($summary['payment_chart']);
+
+            const trendCanvas = document.getElementById('sales-trend-chart');
+            if (trendCanvas) {
+                new Chart(trendCanvas, {
+                    type: 'bar',
+                    data: {
+                        labels: chartData.labels,
+                        datasets: [
+                            {
+                                type: 'line',
+                                label: 'Delivered revenue (৳)',
+                                data: chartData.revenue,
+                                yAxisID: 'revenue',
+                                borderColor: chartColors[0],
+                                backgroundColor: chartColors[0],
+                                tension: 0.35,
+                                pointRadius: 3,
+                            },
+                            {
+                                label: 'Orders',
+                                data: chartData.orders,
+                                yAxisID: 'orders',
+                                backgroundColor: 'rgba(130, 181, 75, 0.65)',
+                                borderRadius: 4,
+                            },
+                        ],
+                    },
+                    options: {
+                        maintainAspectRatio: false,
+                        responsive: true,
+                        interaction: { mode: 'index', intersect: false },
+                        plugins: { legend: { position: 'bottom' } },
+                        scales: {
+                            orders: { beginAtZero: true, position: 'left', title: { display: true, text: 'Orders' }, ticks: { precision: 0 } },
+                            revenue: { beginAtZero: true, position: 'right', title: { display: true, text: 'Revenue (৳)' }, grid: { drawOnChartArea: false } },
+                        },
+                    },
+                });
+            }
+
+            function renderDoughnut(canvasId, items, label) {
+                const canvas = document.getElementById(canvasId);
+                if (!canvas || !items.length) return;
+
+                new Chart(canvas, {
+                    type: 'doughnut',
+                    data: {
+                        labels: items.map(item => item.label),
+                        datasets: [{
+                            label,
+                            data: items.map(item => item.value),
+                            backgroundColor: chartColors,
+                            borderWidth: 0,
+                        }],
+                    },
+                    options: {
+                        maintainAspectRatio: false,
+                        responsive: true,
+                        cutout: '62%',
+                        plugins: { legend: { position: 'bottom' } },
+                    },
+                });
+            }
+
+            renderDoughnut('category-sales-chart', categoryData, 'Revenue (৳)');
+            renderDoughnut('payment-method-chart', paymentData, 'Orders');
+        });
+    </script>
+@endpush

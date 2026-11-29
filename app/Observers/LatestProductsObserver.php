@@ -12,6 +12,7 @@ class LatestProductsObserver
     public function created(Product $product): void
     {
         cache()->forget('latestProducts');
+        cache()->forget('admin.dashboard.overview.v1');
     }
 
     /**
@@ -20,6 +21,7 @@ class LatestProductsObserver
     public function updated(Product $product): void
     {
         cache()->forget('latestProducts');
+        cache()->forget('admin.dashboard.overview.v1');
     }
 
     /**
@@ -28,6 +30,7 @@ class LatestProductsObserver
     public function deleted(Product $product): void
     {
         cache()->forget('latestProducts');
+        cache()->forget('admin.dashboard.overview.v1');
     }
 
     /**
@@ -35,7 +38,7 @@ class LatestProductsObserver
      */
     public function restored(Product $product): void
     {
-        //
+        cache()->forget('admin.dashboard.overview.v1');
     }
 
     /**
@@ -43,6 +46,6 @@ class LatestProductsObserver
      */
     public function forceDeleted(Product $product): void
     {
-        //
+        cache()->forget('admin.dashboard.overview.v1');
     }
 }

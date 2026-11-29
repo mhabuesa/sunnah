@@ -4,10 +4,10 @@
         {{-- Profile --}}
         <div class="customer-profile">
             <div class="profile-info">
-                <h4>{{ auth('customer')->user()->name ?? 'Customer Name' }}</h4>
+                <h4>{{ auth('customer')->user()->name ?: 'Customer' }}</h4>
 
                 <p>
-                    {{ auth('customer')->user()->email ?? 'customer@email.com' }}
+                    {{ auth('customer')->user()->email ?: 'No email set' }}
                 </p>
             </div>
         </div>
@@ -22,7 +22,7 @@
             </a>
 
 
-            <a href="{{ route('customer.orders') }}" class="customer-menu-item {{ request()->routeIs('customer.orders') ? 'active' : '' }} {{ request()->routeIs('customer.order.show') ? 'active' : '' }}">
+            <a href="{{ route('customer.orders') }}" class="customer-menu-item {{ request()->routeIs('customer.orders*') ? 'active' : '' }}">
                 <span class="menu-icon">
                     <i class="fa-solid fa-box"></i>
                 </span>
@@ -38,23 +38,14 @@
             </a>
 
 
-            <a href="#" class="customer-menu-item">
+            <a href="{{ route('customer.address') }}" class="customer-menu-item {{ request()->routeIs('customer.address') ? 'active' : '' }}">
                 <span class="menu-icon">
                     <i class="fa-solid fa-location-dot"></i>
                 </span>
                 <span>Address</span>
             </a>
 
-
-            <a href="#" class="customer-menu-item">
-                <span class="menu-icon">
-                    <i class="fa-solid fa-heart"></i>
-                </span>
-                <span>Wishlist</span>
-            </a>
-
-
-            <a href="#" class="customer-menu-item">
+            <a href="{{ route('customer.settings') }}" class="customer-menu-item {{ request()->routeIs('customer.settings') ? 'active' : '' }}">
                 <span class="menu-icon">
                     <i class="fa-solid fa-gear"></i>
                 </span>

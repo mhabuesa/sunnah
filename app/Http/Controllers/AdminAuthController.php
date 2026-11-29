@@ -10,7 +10,7 @@ class AdminAuthController extends Controller
     public function create()
     {
         if (Auth::guard('web')->check()) {
-            return redirect()->route('admin.dashboard');
+            return redirect()->route('admin.home');
         }
         return view('backend.auth.login');
     }
@@ -25,7 +25,7 @@ class AdminAuthController extends Controller
         $credentials = $request->only('email', 'password');
 
         if (Auth::guard('web')->attempt($credentials)) {
-            return redirect()->route('admin.dashboard');
+            return redirect()->route('admin.home');
         }
 
         return back()->with('error', 'Invalid email or password');

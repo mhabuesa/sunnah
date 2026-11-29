@@ -49,6 +49,7 @@
                                 Phone Number <strong class="text-danger">*</strong>
                             </label>
                             <input type="text" class="form-control" name="phone" placeholder="Phone Number" value="{{auth('customer')->user()->phone ?? ''}}"
+                                @auth('customer') readonly @endauth
                                 aria-label="Phone Number" data-msg="Please enter your phone number."
                                 data-error-class="u-has-error" data-success-class="u-has-success">
                         </div>

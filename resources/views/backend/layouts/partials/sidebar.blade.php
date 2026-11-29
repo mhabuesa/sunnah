@@ -1,6 +1,6 @@
 <nav id="sidebar" aria-label="Main Navigation">
     <div class="content-header">
-        <a class="fw-semibold text-dual" href="{{ route('admin.dashboard') }}">
+        <a class="fw-semibold text-dual" href="{{ route('admin.home') }}">
             <span class="smini-visible">
                 <i class="fa fa-circle-notch text-primary"></i>
             </span>
@@ -40,6 +40,7 @@
     <div class="js-sidebar-scroll">
         <div class="content-side">
             <ul class="nav-main">
+                @can('dashboard.view')
                 <li class="nav-main-item">
                     <a class="nav-main-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}"
                         href="{{ route('admin.dashboard') }}">
@@ -47,7 +48,9 @@
                         <span class="nav-main-link-name">Dashboard</span>
                     </a>
                 </li>
+                @endcan
 
+                @can('pos.access')
                 <li class="nav-main-item">
                     <a class="nav-main-link {{ request()->routeIs('admin.pos.*') ? 'active' : '' }}"
                         href="{{ route('admin.pos.index') }}">
@@ -55,6 +58,8 @@
                         <span class="nav-main-link-name">POS</span>
                     </a>
                 </li>
+                @endcan
+                @can('orders.view')
                 <li class="nav-main-heading">Order Management</li>
                 <li
                     class="nav-main-item {{ request()->routeIs(['admin.orders.*', 'admin.deliver.details']) ? 'open' : '' }}">
@@ -100,6 +105,8 @@
                         @endforeach
                     </ul>
                 </li>
+                @endcan
+                @can('transactions.view')
                 <li class="nav-main-item">
                     <a class="nav-main-link {{ request()->routeIs('admin.transactions') ? 'active' : '' }}"
                         href="{{ route('admin.transactions') }}">
@@ -107,7 +114,11 @@
                         <span class="nav-main-link-name">Transactions</span>
                     </a>
                 </li>
+                @endcan
+                @canany(['categories.view', 'categories.manage', 'subcategories.view', 'subcategories.manage', 'brands.view', 'brands.manage', 'attributes.view', 'attributes.manage', 'products.view', 'products.create'])
                 <li class="nav-main-heading">Product Management</li>
+                @endcanany
+                @canany(['categories.view', 'categories.manage', 'subcategories.view', 'subcategories.manage'])
                 <li
                     class="nav-main-item {{ request()->routeIs('admin.category.*') ? 'open' : (request()->routeIs('admin.subcategory.*') ? 'open' : '') }}">
                     <a class="nav-main-link nav-main-link-submenu" data-toggle="submenu" aria-haspopup="true"
@@ -117,23 +128,29 @@
                     </a>
                     <ul class="nav-main-submenu">
                         <li class="nav-main-item">
+                            @can('categories.view')
                             <a class="nav-main-link {{ request()->routeIs('admin.category.*') ? 'active' : '' }}"
                                 href="{{ route('admin.category.index') }}">
                                 <span class="nav-main-link-name">
                                     <i class="fas fa-layer-group me-2"></i>Categories
                                 </span>
                             </a>
+                            @endcan
                         </li>
                         <li class="nav-main-item">
+                            @can('subcategories.view')
                             <a class="nav-main-link {{ request()->routeIs('admin.subcategory.*') ? 'active' : '' }}"
                                 href="{{ route('admin.subcategory.index') }}">
                                 <span class="nav-main-link-name">
                                     <i class="fas fa-folder-open me-2"></i> Sub Categories
                                 </span>
                             </a>
+                            @endcan
                         </li>
                     </ul>
                 </li>
+                @endcanany
+                @can('brands.view')
                 <li class="nav-main-item">
                     <a class="nav-main-link {{ request()->routeIs('admin.brand.*') ? 'active' : '' }}"
                         href="{{ route('admin.brand.index') }}">
@@ -142,6 +159,8 @@
                         </span>
                     </a>
                 </li>
+                @endcan
+                @can('attributes.view')
                 <li class="nav-main-item">
                     <a class="nav-main-link {{ request()->routeIs('admin.attribute.*') ? 'active' : '' }}"
                         href="{{ route('admin.attribute.index') }}">
@@ -150,6 +169,8 @@
                         </span>
                     </a>
                 </li>
+                @endcan
+                @canany(['products.view', 'products.create'])
                 <li class="nav-main-item {{ request()->routeIs('admin.product.*') ? 'open' : '' }}">
                     <a class="nav-main-link nav-main-link-submenu" data-toggle="submenu" aria-haspopup="true"
                         aria-expanded="false" href="#">
@@ -157,6 +178,7 @@
                         <span class="nav-main-link-name">Products</span>
                     </a>
                     <ul class="nav-main-submenu">
+                        @can('products.view')
                         <li class="nav-main-item">
                             <a class="nav-main-link {{ request()->routeIs('admin.product.index') ? 'active' : '' }}"
                                 href="{{ route('admin.product.index') }}">
@@ -165,6 +187,8 @@
                                 </span>
                             </a>
                         </li>
+                        @endcan
+                        @can('products.create')
                         <li class="nav-main-item">
                             <a class="nav-main-link {{ request()->routeIs('admin.product.create') ? 'active' : '' }}"
                                 href="{{ route('admin.product.create') }}">
@@ -173,6 +197,8 @@
                                 </span>
                             </a>
                         </li>
+                        @endcan
+                        @can('products.view')
                         <li class="nav-main-item">
                             <a class="nav-main-link {{ request()->routeIs('admin.product.trash') ? 'active' : '' }}"
                                 href="{{ route('admin.product.trash') }}">
@@ -181,10 +207,13 @@
                                 </span>
                             </a>
                         </li>
+                        @endcan
                     </ul>
                 </li>
+                @endcanany
 
                 {{-- Sunnah Shopping --}}
+                @can('sunnah.view')
                 <li class="nav-main-heading">
                     </i> Sunnah Shopping
                 </li>
@@ -222,10 +251,12 @@
                         </li>
                     </ul>
                 </li>
+                @endcan
 
-                <li class="nav-main-heading">
-                    </i> Promotion management
-                </li>
+                @canany(['banners.view', 'offers.view', 'coupons.view', 'special-deals.view', 'featured-products.view', 'campaigns.view', 'sms.view'])
+                <li class="nav-main-heading">Promotion management</li>
+                @endcanany
+                @can('banners.view')
                 <li class="nav-main-item">
                     <a class="nav-main-link {{ request()->routeIs('admin.banner.*') ? 'active' : '' }}"
                         href="{{ route('admin.banner.index') }}">
@@ -235,6 +266,8 @@
                         </span>
                     </a>
                 </li>
+                @endcan
+                @canany(['coupons.view', 'offers.view', 'special-deals.view', 'featured-products.view'])
                 <li
                     class="nav-main-item {{ request()->routeIs('admin.coupon.*') ? 'open' : (request()->routeIs('admin.specialDeal.*') ? 'open' : (request()->routeIs('admin.offer.*') ? 'open' : (request()->routeIs('admin.featuredProduct.*') ? 'open' : ''))) }}">
                     <a class="nav-main-link nav-main-link-submenu" data-toggle="submenu" aria-haspopup="true"
@@ -243,6 +276,7 @@
                         <span class="nav-main-link-name">Offers & Deals</span>
                     </a>
                     <ul class="nav-main-submenu">
+                        @can('coupons.view')
                         <li class="nav-main-item">
                             <a class="nav-main-link {{ request()->routeIs('admin.coupon.index') ? 'active' : '' }}"
                                 href="{{ route('admin.coupon.index') }}">
@@ -251,6 +285,8 @@
                                 </span>
                             </a>
                         </li>
+                        @endcan
+                        @can('offers.view')
                         <li class="nav-main-item">
                             <a class="nav-main-link {{ request()->routeIs('admin.offer.*') ? 'active' : '' }}"
                                 href="{{ route('admin.offer.index') }}">
@@ -259,6 +295,8 @@
                                 </span>
                             </a>
                         </li>
+                        @endcan
+                        @can('special-deals.view')
                         <li class="nav-main-item">
                             <a class="nav-main-link {{ request()->routeIs('admin.specialDeal.index') ? 'active' : '' }}"
                                 href="{{ route('admin.specialDeal.index') }}">
@@ -267,6 +305,8 @@
                                 </span>
                             </a>
                         </li>
+                        @endcan
+                        @can('featured-products.view')
                         <li class="nav-main-item">
                             <a class="nav-main-link {{ request()->routeIs('admin.featuredProduct.index') ? 'active' : '' }}"
                                 href="{{ route('admin.featuredProduct.index') }}">
@@ -275,9 +315,12 @@
                                 </span>
                             </a>
                         </li>
+                        @endcan
                     </ul>
                 </li>
+                @endcanany
 
+                @canany(['campaigns.view', 'campaigns.manage'])
                 <li class="nav-main-item {{ request()->routeIs('admin.campaign.*') ? 'open' : '' }}">
                     <a class="nav-main-link nav-main-link-submenu" data-toggle="submenu" aria-haspopup="true"
                         aria-expanded="false" href="#">
@@ -285,6 +328,7 @@
                         <span class="nav-main-link-name">Campaign Setup</span>
                     </a>
                     <ul class="nav-main-submenu">
+                        @can('campaigns.view')
                         <li class="nav-main-item">
                             <a class="nav-main-link {{ request()->routeIs('admin.campaign.product') ? 'active' : '' }}"
                                 href="{{ route('admin.campaign.product') }}">
@@ -293,6 +337,8 @@
                                 </span>
                             </a>
                         </li>
+                        @endcan
+                        @can('campaigns.view')
                         <li class="nav-main-item">
                             <a class="nav-main-link {{ request()->routeIs('admin.campaign.index') ? 'active' : '' }}"
                                 href="{{ route('admin.campaign.index') }}">
@@ -301,8 +347,11 @@
                                 </span>
                             </a>
                         </li>
+                        @endcan
                     </ul>
                 </li>
+                @endcanany
+                @can('sms.view')
                 <li class="nav-main-item">
                     <a class="nav-main-link {{ request()->routeIs('admin.sms.index') ? 'active' : '' }}"
                         href="{{ route('admin.sms.index') }}">
@@ -312,8 +361,10 @@
                         </span>
                     </a>
                 </li>
+                @endcan
 
 
+                @canany(['blogs.view', 'blogs.manage'])
                 <li class="nav-main-heading">
                     </i> Blog management
                 </li>
@@ -324,6 +375,7 @@
                         <span class="nav-main-link-name">Blog Management</span>
                     </a>
                     <ul class="nav-main-submenu">
+                        @can('blogs.view')
                         <li class="nav-main-item">
                             <a class="nav-main-link {{ request()->routeIs('admin.blog.category') ? 'active' : '' }}"
                                 href="{{ route('admin.blog.category') }}">
@@ -332,6 +384,8 @@
                                 </span>
                             </a>
                         </li>
+                        @endcan
+                        @can('blogs.view')
                         <li class="nav-main-item">
                             <a class="nav-main-link {{ request()->routeIs('admin.blog.index') ? 'active' : '' }}"
                                 href="{{ route('admin.blog.index') }}">
@@ -340,9 +394,12 @@
                                 </span>
                             </a>
                         </li>
+                        @endcan
                     </ul>
                 </li>
+                @endcanany
 
+                @canany(['campaigns.view', 'campaigns.manage'])
                 <li class="nav-main-item {{ request()->routeIs('admin.campaign.*') ? 'open' : '' }}">
                     <a class="nav-main-link nav-main-link-submenu" data-toggle="submenu" aria-haspopup="true"
                         aria-expanded="false" href="#">
@@ -350,6 +407,7 @@
                         <span class="nav-main-link-name">Campaign Setup</span>
                     </a>
                     <ul class="nav-main-submenu">
+                        @can('campaigns.view')
                         <li class="nav-main-item">
                             <a class="nav-main-link {{ request()->routeIs('admin.campaign.product') ? 'active' : '' }}"
                                 href="{{ route('admin.campaign.product') }}">
@@ -358,6 +416,8 @@
                                 </span>
                             </a>
                         </li>
+                        @endcan
+                        @can('campaigns.view')
                         <li class="nav-main-item">
                             <a class="nav-main-link {{ request()->routeIs('admin.campaign.index') ? 'active' : '' }}"
                                 href="{{ route('admin.campaign.index') }}">
@@ -366,8 +426,11 @@
                                 </span>
                             </a>
                         </li>
+                        @endcan
                     </ul>
                 </li>
+                @endcanany
+                @can('sms.view')
                 <li class="nav-main-item">
                     <a class="nav-main-link {{ request()->routeIs('admin.sms.index') ? 'active' : '' }}"
                         href="{{ route('admin.sms.index') }}">
@@ -377,8 +440,10 @@
                         </span>
                     </a>
                 </li>
+                @endcan
 
                 {{-- Charity --}}
+                @canany(['charity.view', 'charity.manage'])
                 <li class="nav-main-heading">
                     </i> Charity Management
                 </li>
@@ -417,7 +482,9 @@
                         </li>
                     </ul>
                 </li>
+                @endcanany
 
+                @can('charity.view')
                 <li
                     class="nav-main-item {{ request()->routeIs('admin.charity.donations') ? 'open' : (request()->routeIs('admin.charity.donors') ? 'open' : (request()->routeIs('admin.charity.donation.*') ? 'open' : (request()->routeIs('admin.charity.donors.*') ? 'open' : (request()->routeIs('admin.charity.donor.*') ? 'open' : '')))) }}">
                     <a class="nav-main-link nav-main-link-submenu" data-toggle="submenu" aria-haspopup="true"
@@ -446,10 +513,14 @@
                         </li>
                     </ul>
                 </li>
+                @endcan
 
+                @canany(['customers.view', 'users.view', 'users.manage', 'roles.view', 'roles.manage', 'roles.assign'])
                 <li class="nav-main-heading">
                     </i> Users Management
                 </li>
+                @endcanany
+                @can('customers.view')
                 <li class="nav-main-item {{ request()->routeIs('admin.customer.*') ? 'open' : '' }}">
                     <a class="nav-main-link nav-main-link-submenu" data-toggle="submenu" aria-haspopup="true"
                         aria-expanded="false" href="#">
@@ -458,6 +529,7 @@
                         <span class="nav-main-link-name">Customer</span>
                     </a>
                     <ul class="nav-main-submenu">
+                        @can('customers.view')
                         <li class="nav-main-item">
                             <a class="nav-main-link {{ request()->routeIs('admin.customer.index') ? 'active' : '' }}"
                                 href="{{ route('admin.customer.index') }}">
@@ -466,6 +538,8 @@
                                 </span>
                             </a>
                         </li>
+                        @endcan
+                        @can('users.manage')
                         <li class="nav-main-item">
                             <a class="nav-main-link {{ request()->routeIs('admin.user.create') ? 'active' : '' }}"
                                 href="{{ route('admin.user.create') }}">
@@ -474,8 +548,11 @@
                                 </span>
                             </a>
                         </li>
+                        @endcan
                     </ul>
                 </li>
+                @endcan
+                @canany(['users.view', 'users.manage'])
                 <li class="nav-main-item {{ request()->routeIs('admin.user.*') ? 'open' : '' }}">
                     <a class="nav-main-link nav-main-link-submenu" data-toggle="submenu" aria-haspopup="true"
                         aria-expanded="false" href="#">
@@ -484,6 +561,7 @@
                         <span class="nav-main-link-name">Users</span>
                     </a>
                     <ul class="nav-main-submenu">
+                        @can('users.view')
                         <li class="nav-main-item">
                             <a class="nav-main-link {{ request()->routeIs('admin.user.index') ? 'active' : '' }}"
                                 href="{{ route('admin.user.index') }}">
@@ -492,6 +570,8 @@
                                 </span>
                             </a>
                         </li>
+                        @endcan
+                        @can('users.manage')
                         <li class="nav-main-item">
                             <a class="nav-main-link {{ request()->routeIs('admin.user.create') ? 'active' : '' }}"
                                 href="{{ route('admin.user.create') }}">
@@ -500,9 +580,21 @@
                                 </span>
                             </a>
                         </li>
+                        @endcan
                     </ul>
                 </li>
+                @endcanany
+                @canany(['roles.view', 'roles.manage', 'roles.assign'])
+                <li class="nav-main-item">
+                    <a class="nav-main-link {{ request()->routeIs('admin.roles.*') ? 'active' : '' }}"
+                        href="{{ route('admin.roles.index') }}">
+                        <i class="nav-main-link-icon fa fa-user-shield"></i>
+                        <span class="nav-main-link-name">Role Management System</span>
+                    </a>
+                </li>
+                @endcanany
 
+                @canany(['pages.view', 'pages.manage'])
                 <li class="nav-main-heading">
                     </i> Pages Management
                 </li>
@@ -524,8 +616,10 @@
                         </li>
                     </ul>
                 </li>
+                @endcanany
 
 
+                @canany(['settings.view', 'settings.manage'])
                 <li class="nav-main-heading">
                     </i> System Settings
                 </li>
@@ -562,6 +656,7 @@
                         </li>
                     </ul>
                 </li>
+                @endcanany
             </ul>
         </div>
     </div>

@@ -80,6 +80,8 @@ class ProfileController extends Controller
      */
     public function update(Request $request, User $profile)
     {
+        abort_unless($profile->is($request->user()), 403);
+
         $user = $profile;
 
         // Validate the request
@@ -112,6 +114,8 @@ class ProfileController extends Controller
 
     public function profile_password(Request $request, User $profile)
     {
+        abort_unless($profile->is($request->user()), 403);
+
         // Validate the request
         $request->validate([
             'current_password' => 'required',

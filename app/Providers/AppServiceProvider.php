@@ -14,12 +14,14 @@ use App\Observers\AppSettingObserver;
 use App\Observers\BannerObserver;
 use App\Observers\CategoryObserver;
 use App\Observers\LatestProductsObserver;
+use App\Observers\ProductVariationObserver;
 use App\Observers\SpecialDealObserver;
 use App\Observers\TodaysDealObserver;
 use App\Services\CartService;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
@@ -40,6 +42,28 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Gate::before(function ($user, $ability) {
+            if (!method_exists($user, 'hasRole')) {
+                return null;
+            }
+
+            if ($user->hasRole('Super Admin')) {
+                return true;
+            }
+
+            if (str_ends_with($ability, '.view')) {
+                $permissionPrefix = substr($ability, 0, -4);
+                $permissionNames = $user->getAllPermissions()->pluck('name');
+
+                foreach (['manage', 'create', 'update', 'delete'] as $action) {
+                    if ($permissionNames->contains($permissionPrefix . $action)) {
+                        return true;
+                    }
+                }
+            }
+
+            return null;
+        });
 
         Paginator::useBootstrapFive();
         AppSetting::observe(AppSettingObserver::class);
@@ -47,6 +71,7 @@ class AppServiceProvider extends ServiceProvider
         Banner::observe(BannerObserver::class);
         SpecialDeal::observe(SpecialDealObserver::class);
         Product::observe(LatestProductsObserver::class);
+        ProductVariation::observe(ProductVariationObserver::class);
 
         if (!Schema::hasTable('app_settings')) {
             return;

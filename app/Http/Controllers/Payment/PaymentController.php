@@ -37,6 +37,10 @@ class PaymentController extends Controller
             );
         }
 
+        if ($transaction->status !== 'pending') {
+            return redirect('/')->with('error', 'This transaction is no longer pending.');
+        }
+
         // Validate payment with SSLCommerz.
         $isValid = Sslcommerz::validatePayment(
             $request->all(),
@@ -49,6 +53,11 @@ class PaymentController extends Controller
                 'error',
                 'Payment validation failed.'
             );
+        }
+
+        $transaction->refresh();
+        if ($transaction->status !== 'pending') {
+            return redirect('/')->with('error', 'This transaction is no longer pending.');
         }
 
         $transaction->update([
@@ -102,6 +111,10 @@ class PaymentController extends Controller
             $request->input('tran_id')
         )->first();
 
+        if (!$transaction || $transaction->status !== 'pending') {
+            return redirect('/')->with('error', 'This transaction is no longer pending.');
+        }
+
         $transaction->update([
             'status' => 'failed',
         ]);
@@ -140,6 +153,10 @@ class PaymentController extends Controller
             'transaction_id',
             $request->input('tran_id')
         )->first();
+
+        if (!$transaction || $transaction->status !== 'pending') {
+            return redirect('/')->with('error', 'This transaction is no longer pending.');
+        }
 
         $transaction->update([
             'status' => 'cancelled',
@@ -191,9 +208,9 @@ class PaymentController extends Controller
             ], 404);
         }
 
-        if ($transaction->status === 'paid') {
+        if ($transaction->status !== 'pending') {
             return response()->json([
-                'message' => 'Transaction already processed.',
+                'message' => 'Transaction is no longer pending.',
             ], 400);
         }
 
