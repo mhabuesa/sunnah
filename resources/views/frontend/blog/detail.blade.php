@@ -29,9 +29,9 @@
         <div class="row">
             <div class="col-xl-9 col-wd">
                 <div class="min-width-1100-wd">
-                    <article class="card mb-8 border-0">
+                    <article class="card mb-8 border p-2">
                         <img class="img-fluid" src="{{ asset($blog->image) }}" alt="Image Description">
-                        <div class="card-body pt-5 pb-0 px-0">
+                        <div class="card-body pt-5 pb-0 px-2">
                             <div class="d-block d-md-flex flex-center-between mb-4 mb-md-0">
                                 <h4 class="mb-md-3 mb-1">{{ $blog->title }}</h4>
                             </div>

@@ -179,7 +179,15 @@
         }
 
         .category-carousel {
-            padding: 10px 0;
+            padding: 10px 44px;
+        }
+
+        .category-carousel-arrow-left {
+            left: 0;
+        }
+
+        .category-carousel-arrow-right {
+            right: 0;
         }
 
         .category-item {
@@ -683,6 +691,9 @@
             </div>
             <div class="js-slick-carousel u-slick category-carousel pb-0" data-slides-show="10" data-slides-scroll="1"
                 data-arrows="true" data-dots="false" data-autoplay="true" data-speed="600" data-infinite="true"
+                data-arrows-classes="u-slick__arrow"
+                data-arrow-left-classes="ec ec-arrow-left category-carousel-arrow-left"
+                data-arrow-right-classes="ec ec-arrow-right category-carousel-arrow-right"
                 data-responsive='[
                 {"breakpoint": 1400, "settings": {"slidesToShow": 8}},
                 {"breakpoint": 1200, "settings": {"slidesToShow": 6}},
