@@ -30,7 +30,7 @@
                     <div class="row">
                         @forelse ($blogs as $blog)
                             <div class="col-lg-4">
-                                <article class="card mb-13 border-0">
+                               <article class="card mb-13 border p-2">
 
                                     <a href="{{ route('blog.detail', $blog->slug) }}" class="d-block"><img class="img-fluid"
                                             src="{{ asset($blog->image) }}" alt="Image Description"></a>
