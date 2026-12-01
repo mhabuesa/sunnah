@@ -385,8 +385,8 @@ use Illuminate\Support\Facades\Route;
 
         // Resource Controller
         Route::resource('profile', ProfileController::class);
-        Route::resource('product', ProductController::class)->only(['index', 'show'])->middleware('permission:products.view');
         Route::resource('product', ProductController::class)->only(['create', 'store'])->middleware('permission:products.create');
+        Route::resource('product', ProductController::class)->only(['index', 'show'])->middleware('permission:products.view');
         Route::resource('product', ProductController::class)->only(['edit', 'update'])->middleware('permission:products.update');
         Route::resource('product', ProductController::class)->only(['destroy'])->middleware('permission:products.delete');
     });
