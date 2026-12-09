@@ -48,7 +48,7 @@ if (!function_exists('previousPrice')) {
             if ($discount >= 100) {
                 return (int) round($currentPrice);
             }
-            $prevPrice = $currentPrice / (1 - ($discount / 100));
+            $prevPrice = $currentPrice * (1 + ($discount / 100));
         } else {
             return (int) round($currentPrice);
         }

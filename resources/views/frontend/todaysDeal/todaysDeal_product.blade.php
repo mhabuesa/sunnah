@@ -104,20 +104,7 @@
                                             </a>
                                         </h5>
 
-                                        @php
-                                            $currentPrice = productPrice($product->id);
-                                            $prevPrice = previousPrice($product->id);
-                                        @endphp
-
-                                        {{-- Product Price --}}
-                                        <div class="product-price-custom text-black d-flex justify-content-between">
-                                            <del class="font-size-18 mr-2 text-danger">
-                                                @if ($prevPrice > $currentPrice)
-                                                    {{ $prevPrice }}
-                                                @endif
-                                            </del>
-                                            <span>৳ {{ productPrice($product->id) }}</span>
-                                        </div>
+                                        @include('frontend.product.partials.card-price')
 
                                         {{-- Availability Info --}}
                                         <div class="product-price-custom text-black d-flex justify-content-between">
@@ -125,17 +112,7 @@
                                             <small>Sold: {{ $item->sold }}</small>
                                         </div>
 
-                                        {{-- Add to Cart --}}
-                                        <div class="product-cart-custom">
-                                            <button type="button"
-                                                class="btn btn-primary btn-sm text-white w-100 border-primary rounded transition-3d-hover py-2 ajax-add-to-cart"
-                                                data-product-id="{{ $product->id }}">
-
-                                                <i class="ec ec-add-to-cart"></i>
-                                                Add to Cart
-
-                                            </button>
-                                        </div>
+                                        @include('frontend.product.partials.card-cart')
 
                                     </div>
 

@@ -13,9 +13,11 @@ use App\Models\SpecialDeal;
 use App\Models\Subcategory;
 use App\Models\TodaysDeal;
 use App\Services\CartService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\ValidationException;
 
 class ProductController extends Controller
 {
@@ -59,21 +61,9 @@ class ProductController extends Controller
         ));
     }
 
-    public function products()
+    public function products(Request $request)
     {
-        $categories = Category::where('status', 1)
-            ->withCount(['products' => function ($query) {
-                $query->where('status', 'active');
-            }])
-            ->get(['id', 'name']);
-
-        $brands = Brand::where('status', 1)
-            ->withCount(['products' => function ($query) {
-                $query->where('status', 'active');
-            }])
-            ->get(['id', 'name']);
-        $banner = Banner::where('type', 'product_banner')->first();
-        return view('frontend.product.all_products', compact('categories', 'brands', 'banner'));
+        return $this->filteredCatalog($request, 'Shop', []);
     }
 
     public function ajaxProducts(Request $request)
@@ -163,24 +153,21 @@ class ProductController extends Controller
         }
     }
 
-    public function category_products($slug)
+    public function category_products(Request $request, $slug)
     {
-        $category = Category::where('slug', $slug)->first();
-        $category_id = $category->id;
-        $banner = Banner::where('type', 'product_banner')->where('status', 1)->first();
-        $products = Product::where('category_id', $category_id)
-            ->paginate(21);
-        return view('frontend.category.category_product', compact('category', 'banner', 'products'));
+        $category = Category::where('slug', $slug)->firstOrFail();
+
+        return $this->filteredCatalog($request, $category->name, ['category_ids' => [$category->id]]);
     }
 
-    public function subcategory_products($slug)
+    public function subcategory_products(Request $request, $slug)
     {
-        $subcategory = Subcategory::where('slug', $slug)->first();
-        $subcategory_id = $subcategory->id;
-        $banner = Banner::where('type', 'product_banner')->where('status', 1)->first();
-        $products = Product::where('subcategory_id', $subcategory_id)
-            ->paginate(21);
-        return view('frontend.subcategory.subcategory_product', compact('subcategory', 'banner', 'products'));
+        $subcategory = Subcategory::with('category')->where('slug', $slug)->firstOrFail();
+
+        return $this->filteredCatalog($request, $subcategory->name, [
+            'category_ids' => [$subcategory->category_id],
+            'subcategory_ids' => [$subcategory->id],
+        ], $subcategory->category);
     }
 
 
@@ -191,14 +178,99 @@ class ProductController extends Controller
         return view('frontend.brand.brand_list', compact('brands'));
     }
 
-    public function brand_product($slug)
+    public function brand_product(Request $request, $slug)
     {
-        $brand = Brand::where('slug', $slug)->first();
-        $brand_id = $brand->id;
-        $banner = Banner::where('type', 'product_banner')->first();
-        $products = Product::where('brand_id', $brand_id)
-            ->paginate(21);
-        return view('frontend.brand.brand_product', compact('brand', 'banner', 'products'));
+        $brand = Brand::where('slug', $slug)->firstOrFail();
+
+        return $this->filteredCatalog($request, $brand->name, ['brand_ids' => [$brand->id]]);
+    }
+
+    private function filteredCatalog(Request $request, string $title, array $defaults, ?Category $parentCategory = null)
+    {
+        $validated = $request->validate([
+            'filters_active' => ['nullable', 'in:1'],
+            'category_ids' => ['sometimes', 'array', 'max:100'],
+            'category_ids.*' => ['integer', 'distinct', 'min:1'],
+            'subcategory_ids' => ['sometimes', 'array', 'max:100'],
+            'subcategory_ids.*' => ['integer', 'distinct', 'min:1'],
+            'brand_ids' => ['sometimes', 'array', 'max:100'],
+            'brand_ids.*' => ['integer', 'distinct', 'min:1'],
+            'min_price' => ['nullable', 'numeric', 'min:0'],
+            'max_price' => ['nullable', 'numeric', 'min:0'],
+            'sort' => ['nullable', 'in:low,high,aToz,zToa,pop'],
+        ]);
+
+        $filters = [];
+        foreach (['category_ids', 'subcategory_ids', 'brand_ids'] as $key) {
+            $values = $validated[$key] ?? (empty($validated['filters_active']) ? ($defaults[$key] ?? []) : []);
+            $filters[$key] = array_map('intval', $values);
+        }
+        $filters['min_price'] = $validated['min_price'] ?? null;
+        $filters['max_price'] = $validated['max_price'] ?? null;
+        $filters['sort'] = $validated['sort'] ?? '';
+
+        if ($filters['min_price'] !== null && $filters['max_price'] !== null
+            && (float) $filters['min_price'] > (float) $filters['max_price']) {
+            throw ValidationException::withMessages(['max_price' => 'Maximum price must be greater than or equal to minimum price.']);
+        }
+
+        $price = 'COALESCE((SELECT MIN(CAST(product_variations.price AS DECIMAL(20,2))) FROM product_variations WHERE product_variations.product_id = products.id), products.price)';
+        $query = Product::query()->where('status', 'active');
+        foreach (['category_ids' => 'category_id', 'subcategory_ids' => 'subcategory_id', 'brand_ids' => 'brand_id'] as $key => $column) {
+            if ($filters[$key]) {
+                $query->whereIn($column, $filters[$key]);
+            }
+        }
+        if ($filters['min_price'] !== null) {
+            $query->whereRaw("$price >= ?", [$filters['min_price']]);
+        }
+        if ($filters['max_price'] !== null) {
+            $query->whereRaw("$price <= ?", [$filters['max_price']]);
+        }
+        switch ($filters['sort']) {
+            case 'low':
+                $query->orderByRaw("$price ASC");
+                break;
+            case 'high':
+                $query->orderByRaw("$price DESC");
+                break;
+            case 'aToz':
+                $query->orderBy('name');
+                break;
+            case 'zToa':
+                $query->orderByDesc('name');
+                break;
+            case 'pop':
+                $query->withCount('orderDetails')->orderByDesc('order_details_count');
+                break;
+            default:
+                $query->latest();
+        }
+        $products = $query->orderByDesc('id')->paginate(21)->withQueryString();
+
+        if ($request->ajax()) {
+            return response()->json([
+                'html' => view('frontend.product.partials.catalog-results', compact('products'))->render(),
+            ]);
+        }
+
+        $activeProducts = fn (Builder $query) => $query->where('status', 'active');
+        $categories = Category::where('status', 1)->orderBy('priority')->orderBy('name')
+            ->withCount(['products' => $activeProducts])
+            ->with(['subcategories' => fn ($query) => $query->where('status', 1)->orderBy('priority')
+                ->orderBy('name')->withCount(['products' => $activeProducts])])
+            ->get();
+        $brands = Brand::where('status', 1)->orderBy('priority')->orderBy('name')
+            ->withCount(['products' => $activeProducts])->get();
+        $banner = Banner::where('type', 'product_banner')->where('status', 1)->first();
+        $maxProductPrice = Product::where('status', 'active')->max('price');
+        $maxVariationPrice = \App\Models\ProductVariation::whereHas('variant', $activeProducts)
+            ->selectRaw('MAX(CAST(price AS DECIMAL(20,2))) AS maximum')->first()->maximum;
+        $priceMax = max(1000, ceil(max((float) $maxProductPrice, (float) $maxVariationPrice, (float) $filters['min_price'], (float) $filters['max_price']) / 1000) * 1000);
+
+        return view('frontend.product.filtered-catalog', compact(
+            'title', 'parentCategory', 'filters', 'products', 'categories', 'brands', 'banner', 'priceMax'
+        ));
     }
 
     public function supperDeals()

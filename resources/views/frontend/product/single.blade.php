@@ -361,19 +361,7 @@
                                                 </a>
                                             </h5>
 
-                                            {{-- Product Price --}}
-                                            <div class="product-price-custom text-black">
-                                                ৳ {{ productPrice($relProduct->id) }}
-                                            </div>
-
-                                            {{-- Add to Cart Button --}}
-                                            <div class="product-cart-custom">
-                                                <button type="button"
-                                                    class="btn btn-primary btn-sm text-white w-100 border-primary rounded transition-3d-hover py-2 ajax-add-to-cart"
-                                                    data-product-id="{{ $relProduct->id }}">
-                                                    <i class="ec ec-add-to-cart"></i> Add to Cart
-                                                </button>
-                                            </div>
+                                            @include('frontend.product.partials.card-details', ['product' => $relProduct])
 
                                         </div>
                                     </div>

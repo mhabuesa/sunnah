@@ -21,7 +21,7 @@
                                 Full Name
                                 <span class="text-danger">*</span>
                             </label>
-                            <input type="text" class="form-control" name="name" placeholder="Your Full Name"value="{{auth('customer')->user()->name ?? ''}}" 
+                            <input type="text" class="form-control" name="name" placeholder="Your Full Name" value="{{ old('name', auth('customer')->user()->name ?? '') }}"
                                 required="" data-msg="Please enter your full name." data-error-class="u-has-error"
                                 data-success-class="u-has-success" autocomplete="off">
                         </div>
@@ -36,7 +36,7 @@
                             <label class="form-label">
                                 Email Address (optional)
                             </label>
-                            <input type="text" class="form-control" name="email" placeholder="Email Address" value="{{auth('customer')->user()->email ?? ''}}"
+                            <input type="text" class="form-control" name="email" placeholder="Email Address" value="{{ old('email', auth('customer')->user()->email ?? '') }}"
                                 aria-label="Email Address" data-msg="Please enter your email address."
                                 data-error-class="u-has-error" data-success-class="u-has-success">
                         </div>
@@ -48,7 +48,7 @@
                             <label class="form-label">
                                 Phone Number <strong class="text-danger">*</strong>
                             </label>
-                            <input type="text" class="form-control" name="phone" placeholder="Phone Number" value="{{auth('customer')->user()->phone ?? ''}}"
+                            <input type="text" class="form-control" name="phone" placeholder="Phone Number" value="{{ old('phone', auth('customer')->user()->phone ?? '') }}"
                                 @auth('customer') readonly @endauth
                                 aria-label="Phone Number" data-msg="Please enter your phone number."
                                 data-error-class="u-has-error" data-success-class="u-has-success">
@@ -61,7 +61,7 @@
                             <label class="form-label">
                                 Full Address * <strong class="text-danger">*</strong>
                             </label>
-                            <input type="text" class="form-control" name="address" placeholder="Full Address" value="{{auth('customer')->user()->address ?? ''}}"
+                            <input type="text" class="form-control" name="address" placeholder="Full Address" value="{{ old('address', auth('customer')->user()->address ?? '') }}"
                                 aria-label="Full Address" data-msg="Please enter your full address."
                                 data-error-class="u-has-error" data-success-class="u-has-success">
                         </div>
@@ -81,7 +81,7 @@
                                 data-style="form-control border-color-1 font-weight-normal" id="district-select"
                                 name="district">
                                 @foreach ($districts as $key => $district)
-                                    <option value="{{ $district->name }}" {{ $key == 46 ? 'selected' : '' }}>
+                                    <option value="{{ $district->name }}" @selected(old('district') ? old('district') == $district->name : $key == 46)>
                                         {{ $district->name }} </option>
                                 @endforeach
                             </select>
@@ -115,7 +115,7 @@
 
                     <div class="input-group">
                         <textarea class="form-control p-5" rows="4" name="note"
-                            placeholder="Notes about your order, e.g. special notes for delivery."></textarea>
+                            placeholder="Notes about your order, e.g. special notes for delivery.">{{ old('note') }}</textarea>
                     </div>
                 </div>
                 <!-- End Input -->

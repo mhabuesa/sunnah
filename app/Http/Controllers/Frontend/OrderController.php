@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
 use App\Jobs\OrderConfirmationJob;
+use App\Models\Coupon;
 use App\Models\Customer;
+use App\Models\FreeShipping;
 use App\Models\Order;
 use App\Models\OrderDetails;
 use App\Models\Product;
@@ -35,7 +37,41 @@ class OrderController extends Controller
             'email' => 'nullable|email',
             'phone' => 'required',
             'address' => 'required',
+            'district' => 'required|string',
+            'shipping_charge' => 'required|numeric|min:0',
         ]);
+
+        $productIds = collect($cartData)->pluck('product_id')->unique();
+        $variationIds = collect($cartData)->pluck('variation_id')->filter()->unique();
+        $products = Product::whereIn('id', $productIds)->get()->keyBy('id');
+        $variations = ProductVariation::with(['attribute', 'attributeValue'])
+            ->whereIn('id', $variationIds)
+            ->get()
+            ->keyBy('id');
+
+        $subtotal = collect($cartData)->sum(function ($item) use ($products, $variations) {
+            $product = $products->get($item['product_id']);
+            $variation = $variations->get($item['variation_id'] ?? null);
+
+            return $product ? ($variation?->price ?? $product->price) * $item['qty'] : 0;
+        });
+
+        $hasFreeShippingProduct = FreeShipping::valid()
+            ->whereIn('product_id', $products->keys())
+            ->exists();
+        $freeDeliveryCoupon = Coupon::where('coupon_code', $request->coupon_code)
+            ->where('coupon_type', 'free_delivery')
+            ->where('status', 1)
+            ->where('expire_date', '>=', now())
+            ->first();
+        $hasFreeDeliveryCoupon = $freeDeliveryCoupon && $subtotal >= $freeDeliveryCoupon->minimum_purchase;
+        $shippingCharge = $hasFreeShippingProduct || $hasFreeDeliveryCoupon
+            ? 0
+            : (strtolower(trim($request->district)) === 'dhaka' ? 70 : 120);
+
+        if ((float) $request->shipping_charge < $shippingCharge) {
+            return back()->withInput($request->input())->with('error', 'Shipping eligibility changed. Please review your cart and place the order again.');
+        }
 
         $customer = $request->user('customer');
 
@@ -64,9 +100,9 @@ class OrderController extends Controller
             'coupon_code' => $request->coupon_code,
             'discount_amount' => $request->coupon_discount ?? 0,
             'shipping_address' => $request->address,
-            'shipping_cost' => $request->shipping_charge ?? 0,
-            'subtotal' => $request->subtotal,
-            'total' => $request->grand_total,
+            'shipping_cost' => $shippingCharge,
+            'subtotal' => $subtotal,
+            'total' => $subtotal - ($request->coupon_discount ?? 0) + $shippingCharge,
         ]);
 
         $grand_total = null;
@@ -78,7 +114,7 @@ class OrderController extends Controller
             $qty = $item['qty'];
 
             // Fetch Product
-            $product = Product::find($productId);
+            $product = $products->get($productId);
 
             if (!$product) {
                 continue;
@@ -90,10 +126,7 @@ class OrderController extends Controller
             // Fetch Variation if exists
             if ($variationId) {
 
-                $variation = ProductVariation::with([
-                    'attribute',
-                    'attributeValue'
-                ])->find($variationId);
+                $variation = $variations->get($variationId);
 
                 if ($variation) {
 
@@ -134,7 +167,7 @@ class OrderController extends Controller
             $grand_total += $totalPrice;
         }
 
-        $grand_total = $grand_total - ($request->coupon_discount ?? 0) + ($request->shipping_charge ?? 0);
+        $grand_total = $grand_total - ($request->coupon_discount ?? 0) + $shippingCharge;
 
         $order->update([
             'total' => $grand_total,
@@ -169,7 +202,7 @@ class OrderController extends Controller
             try {
                 // Initiate SSLCommerz payment.
                 $response = Sslcommerz::setOrder(
-                    $request->grand_total,
+                    $grand_total,
                     $transaction->transaction_id,
                     'Product Order #' . $transaction->transaction_id
                 )

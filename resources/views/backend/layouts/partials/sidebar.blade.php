@@ -623,6 +623,13 @@
                 <li class="nav-main-heading">
                     </i> System Settings
                 </li>
+                <li class="nav-main-item">
+                    <a class="nav-main-link {{ request()->routeIs('admin.free-shipping.*') ? 'active' : '' }}"
+                        href="{{ route('admin.free-shipping.index') }}">
+                        <i class="nav-main-link-icon fa fa-truck"></i>
+                        <span class="nav-main-link-name">Free Shipping</span>
+                    </a>
+                </li>
                 <li class="nav-main-item {{ request()->routeIs('admin.settings.*') ? 'open' : '' }}">
                     <a class="nav-main-link nav-main-link-submenu" data-toggle="submenu" aria-haspopup="true"
                         aria-expanded="false" href="#">

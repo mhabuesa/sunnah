@@ -281,7 +281,8 @@
                                                         @endphp
                                                         <tr class="table-row cart-item"
                                                             data-product="{{ $item['product_id'] }}"
-                                                            data-variation="{{ $item['variation_id'] }}">
+                                                            data-variation="{{ $item['variation_id'] }}"
+                                                            data-free-shipping="{{ $freeShippingProductIds->contains($item['product_id']) ? 'true' : 'false' }}">
 
                                                             <!-- Delete Icon -->
                                                             <td class="col-remove">
@@ -300,6 +301,9 @@
                                                                             class="font-weight-bold text-dark d-block mb-1 text-decoration-none cart-title-link">
                                                                             {{ $product?->name }}
                                                                         </a>
+                                                                        @if ($freeShippingProductIds->contains($item['product_id']))
+                                                                            <span class="text-success font-size-13 d-block">Free shipping</span>
+                                                                        @endif
                                                                         @if ($variation)
                                                                             <span class="text-success font-size-13 d-block">
                                                                                 {{ $variation->attribute->name ?? '' }}:
@@ -709,7 +713,9 @@
                 $('#isFreeDelivery').val() === 'true' ||
                 getCookie('free_delivery_active') === 'true';
 
-            if (isFreeDelivery) {
+            let hasFreeShippingProduct = $('.table-row[data-free-shipping="true"]').length > 0;
+
+            if (isFreeDelivery || hasFreeShippingProduct) {
                 shipping = 0;
             }
 

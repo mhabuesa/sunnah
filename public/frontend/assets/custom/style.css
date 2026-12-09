@@ -1324,6 +1324,27 @@ body.search-drawer-open {
 /* =====================================
    Product Card Layout
 ===================================== */
+.product-item__inner.border.bg-light {
+    position: relative;
+    border-color: #9c7936 !important;
+    border-radius: 18px !important;
+}
+
+@supports ((-webkit-mask-composite: xor) or (mask-composite: exclude)) {
+    .product-item__inner.border.bg-light::after {
+        content: "";
+        position: absolute;
+        inset: -1px;
+        border: 3px solid transparent;
+        border-radius: inherit;
+        background: linear-gradient(110deg, #60451c, #b99548 28%, #fff0b0 46%, #b18b3f 65%, #60451c) border-box;
+        -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+        mask-composite: exclude;
+        pointer-events: none;
+    }
+}
+
 .product-card-custom {
     display: flex;
     flex-direction: column;

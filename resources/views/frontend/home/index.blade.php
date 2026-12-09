@@ -691,9 +691,6 @@
             </div>
             <div class="js-slick-carousel u-slick category-carousel pb-0" data-slides-show="10" data-slides-scroll="1"
                 data-arrows="true" data-dots="false" data-autoplay="true" data-speed="600" data-infinite="true"
-                data-arrows-classes="u-slick__arrow"
-                data-arrow-left-classes="ec ec-arrow-left category-carousel-arrow-left"
-                data-arrow-right-classes="ec ec-arrow-right category-carousel-arrow-right"
                 data-responsive='[
                 {"breakpoint": 1400, "settings": {"slidesToShow": 8}},
                 {"breakpoint": 1200, "settings": {"slidesToShow": 6}},
@@ -1030,19 +1027,7 @@
                                                     </a>
                                                 </h5>
 
-                                                {{-- Product Price --}}
-                                                <div class="product-price-custom text-black">
-                                                    ৳ {{ productPrice($product->id) }}
-                                                </div>
-
-                                                {{-- Add to Cart Button --}}
-                                                <div class="product-cart-custom">
-                                                    <button type="button"
-                                                        class="btn btn-primary btn-sm text-white w-100 border-primary rounded transition-3d-hover py-2 ajax-add-to-cart"
-                                                        data-product-id="{{ $product->id }}">
-                                                        <i class="ec ec-add-to-cart"></i> Add to Cart
-                                                    </button>
-                                                </div>
+                                                @include('frontend.product.partials.card-details')
 
                                             </div>
                                         </div>
@@ -1099,22 +1084,7 @@
                                                     </a>
                                                 </h5>
 
-                                                {{-- Product Price --}}
-                                                <div class="product-price-custom text-black">
-                                                    ৳ {{ productPrice($product->id) }}
-                                                </div>
-
-                                                {{-- Add to Cart --}}
-                                                <div class="product-cart-custom">
-                                                    <button type="button"
-                                                        class="btn btn-primary btn-sm text-white w-100 border-primary rounded transition-3d-hover py-2 ajax-add-to-cart"
-                                                        data-product-id="{{ $product->id }}">
-
-                                                        <i class="ec ec-add-to-cart"></i>
-                                                        Add to Cart
-
-                                                    </button>
-                                                </div>
+                                                @include('frontend.product.partials.card-details')
 
                                             </div>
 
@@ -1237,19 +1207,7 @@
                                                 </a>
                                             </h5>
 
-                                            {{-- Product Price --}}
-                                            <div class="product-price-custom text-black">
-                                                ৳ {{ productPrice($product->id) }}
-                                            </div>
-
-                                            {{-- Add to Cart Button --}}
-                                            <div class="product-cart-custom">
-                                                <button type="button"
-                                                    class="btn btn-primary btn-sm text-white w-100 border-primary rounded transition-3d-hover py-2 ajax-add-to-cart"
-                                                    data-product-id="{{ $product->id }}">
-                                                    <i class="ec ec-add-to-cart"></i> Add to Cart
-                                                </button>
-                                            </div>
+                                            @include('frontend.product.partials.card-details')
 
                                         </div>
                                     </div>

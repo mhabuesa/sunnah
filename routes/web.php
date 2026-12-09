@@ -11,6 +11,7 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CharityController;
 use App\Http\Controllers\CouponController;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\FreeShippingController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DeliveryController;
 use App\Http\Controllers\FeaturedProductController;
@@ -59,6 +60,13 @@ use Illuminate\Support\Facades\Route;
 
     Route::middleware('auth')->name('admin.')->prefix('admin')->group(function () {
         Route::get('/', AdminHomeController::class)->name('home');
+
+        Route::controller(FreeShippingController::class)->prefix('free-shipping')->name('free-shipping.')->group(function () {
+            Route::get('/', 'index')->name('index')->middleware('permission:settings.view');
+            Route::post('/', 'store')->name('store')->middleware('permission:settings.manage');
+            Route::put('/{freeShipping}', 'update')->name('update')->middleware('permission:settings.manage');
+            Route::delete('/{freeShipping}', 'destroy')->name('destroy')->middleware('permission:settings.manage');
+        });
 
         Route::controller(DashboardController::class)->group(function () {
             Route::get('/dashboard', 'index')->name('dashboard')->middleware('permission:dashboard.view');
