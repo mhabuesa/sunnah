@@ -1408,8 +1408,8 @@ body.search-drawer-open {
 
 /* Add to Cart Container */
 .product-cart-custom {
-    margin-top: 0;
     width: 100%;
+    margin: auto !important;
 }
 
 .product-cart-custom .btn {
