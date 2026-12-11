@@ -245,15 +245,28 @@
 
                                 <input type="hidden" name="product_id" id="product_id" value="{{ $product->id }}">
 
-                                <div class="mb-2 pb-0dot5">
-                                    <button type="submit" name="submitBtn" value="addToCart" class="btn btn-block btn-primary-dark"><i
-                                            class="ec ec-add-to-cart mr-2 font-size-20"></i> Add to Cart</button>
-                                </div>
-                                <div class="mb-3">
-                                    <button type="submit" name="submitBtn" value="buyNow" class="btn btn-block btn-dark">
-                                        Buy Now
-                                    </button>
-                                </div>
+                                @if (productStock($product->id) > 0)
+                                    <div class="mb-2 pb-0dot5">
+                                        <button type="submit" name="submitBtn" value="addToCart"
+                                            class="btn btn-block btn-primary-dark"><i
+                                                class="ec ec-add-to-cart mr-2 font-size-20"></i> Add to Cart</button>
+                                    </div>
+                                    <div class="mb-3">
+                                        <button type="submit" name="submitBtn" value="buyNow"
+                                            class="btn btn-block btn-dark">
+                                            Buy Now
+                                        </button>
+                                    </div>
+                                @else
+                                    <div class="mb-3">
+                                        <button type="button" disabled
+                                            class="btn btn-primary btn-sm text-white w-100 rounded py-2"
+                                            style="cursor: not-allowed; background-color: #6c757d; border-color: #6c757d;">
+                                            Out of Stock
+                                        </button>
+                                    </div>
+                                @endif
+
                             </div>
                         </div>
 
@@ -361,7 +374,9 @@
                                                 </a>
                                             </h5>
 
-                                            @include('frontend.product.partials.card-details', ['product' => $relProduct])
+                                            @include('frontend.product.partials.card-details', [
+                                                'product' => $relProduct,
+                                            ])
 
                                         </div>
                                     </div>
